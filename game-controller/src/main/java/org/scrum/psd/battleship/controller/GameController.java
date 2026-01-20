@@ -23,6 +23,10 @@ public class GameController {
         for (Ship ship : ships) {
             for (Position position : ship.getPositions()) {
                 if (position.equals(shot)) {
+                    ship.removePosition(position.getColumn().name() + (position.getRow() + 1));
+                    if (ship.hasShipSunk()){
+                        System.out.println("THE SHIP " + ship.getName() + " HAS SUNK!");
+                    }
                     return true;
                 }
             }

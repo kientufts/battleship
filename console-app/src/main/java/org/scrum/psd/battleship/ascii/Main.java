@@ -14,6 +14,8 @@ public class Main {
     private static List<Ship> myFleet;
     private static List<Ship> enemyFleet;
 
+    public int remainingShips = enemyFleet.size();
+
     private static final Telemetry telemetry = new Telemetry();
 
     public static void main(String[] args) {
@@ -55,44 +57,33 @@ public class Main {
 
         do {
             System.out.println("");
-            System.out.println("Player, it's your turn");
-            System.out.println("Enter coordinates for your shot :");
+            System.out.println(colorize("Player, it's your turn", GREEN_TEXT()));
+            System.out.println(colorize("Enter coordinates for your shot (range row A-J, col 1-10):", GREEN_TEXT()));
             Position position = parsePosition(scanner.next());
             boolean isHit = GameController.checkIsHit(enemyFleet, position);
             if (isHit) {
                 beep();
-
-                System.out.println("                \\         .  ./");
-                System.out.println("              \\      .:\" \";'.:..\" \"   /");
-                System.out.println("                  (M^^.^~~:.'\" \").");
-                System.out.println("            -   (/  .    . . \\ \\)  -");
-                System.out.println("               ((| :. ~ ^  :. .|))");
-                System.out.println("            -   (\\- |  \\ /  |  /)  -");
-                System.out.println("                 -\\  \\     /  /-");
-                System.out.println("                   \\  \\   /  /");
             }
 
-            System.out.println(isHit ? "Yeah ! Nice hit !" : "Miss");
+            if (enemyFleet.size() == 0) {
+                System.out.println(colorize("Congratulations ! You sunk all the enemy ships ! You won !", RED_TEXT()));
+                telemetry.trackEvent("Game_Ended", "Result", "Player_Won");
+                break;
+            }
+
+            System.out.println(isHit ? colorize("Yeah ! Nice hit !", RED_TEXT()) : colorize("Miss", BLUE_TEXT()));
             telemetry.trackEvent("Player_ShootPosition", "Position", position.toString(), "IsHit", Boolean.valueOf(isHit).toString());
 
             position = getRandomPosition();
             isHit = GameController.checkIsHit(myFleet, position);
-            System.out.println("");
+            System.out.println("------------------------------------------");
             System.out.println(String.format("Computer shoot in %s%s and %s", position.getColumn(), position.getRow(), isHit ? "hit your ship !" : "miss"));
             telemetry.trackEvent("Computer_ShootPosition", "Position", position.toString(), "IsHit", Boolean.valueOf(isHit).toString());
             if (isHit) {
                 beep();
-
-                System.out.println("                \\         .  ./");
-                System.out.println("              \\      .:\" \";'.:..\" \"   /");
-                System.out.println("                  (M^^.^~~:.'\" \").");
-                System.out.println("            -   (/  .    . . \\ \\)  -");
-                System.out.println("               ((| :. ~ ^  :. .|))");
-                System.out.println("            -   (\\- |  \\ /  |  /)  -");
-                System.out.println("                 -\\  \\     /  /-");
-                System.out.println("                   \\  \\   /  /");
-
             }
+
+            System.out.println("------------------------------------------");
         } while (true);
     }
 
@@ -102,13 +93,13 @@ public class Main {
 
     protected static Position parsePosition(String input) {
         Letter letter = Letter.valueOf(input.toUpperCase().substring(0, 1));
-        int number = Integer.parseInt(input.substring(1));
+        int number = Integer.parseInt(input.substring(1)) - 1;
         return new Position(letter, number);
     }
 
     private static Position getRandomPosition() {
-        int rows = 8;
-        int lines = 8;
+        int rows = 10;
+        int lines = 10;
         Random random = new Random();
         Letter letter = Letter.values()[random.nextInt(lines)];
         int number = random.nextInt(rows);
@@ -126,7 +117,7 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         myFleet = GameController.initializeShips();
 
-        System.out.println("Please position your fleet (Game board has size from A to H and 1 to 8) :");
+        System.out.println("Please position your fleet (Game board has size from A to J and 1 to 10) :");
 
         for (Ship ship : myFleet) {
             System.out.println("");
@@ -144,26 +135,42 @@ public class Main {
     private static void InitializeEnemyFleet() {
         enemyFleet = GameController.initializeShips();
 
+        //Carrier
         enemyFleet.get(0).getPositions().add(new Position(Letter.B, 4));
         enemyFleet.get(0).getPositions().add(new Position(Letter.B, 5));
         enemyFleet.get(0).getPositions().add(new Position(Letter.B, 6));
         enemyFleet.get(0).getPositions().add(new Position(Letter.B, 7));
         enemyFleet.get(0).getPositions().add(new Position(Letter.B, 8));
 
+        //Battleship
         enemyFleet.get(1).getPositions().add(new Position(Letter.E, 6));
         enemyFleet.get(1).getPositions().add(new Position(Letter.E, 7));
         enemyFleet.get(1).getPositions().add(new Position(Letter.E, 8));
         enemyFleet.get(1).getPositions().add(new Position(Letter.E, 9));
 
+        //cruiser
         enemyFleet.get(2).getPositions().add(new Position(Letter.A, 3));
         enemyFleet.get(2).getPositions().add(new Position(Letter.B, 3));
         enemyFleet.get(2).getPositions().add(new Position(Letter.C, 3));
 
+        //submarine
         enemyFleet.get(3).getPositions().add(new Position(Letter.F, 8));
         enemyFleet.get(3).getPositions().add(new Position(Letter.G, 8));
         enemyFleet.get(3).getPositions().add(new Position(Letter.H, 8));
 
+        //destroyer
         enemyFleet.get(4).getPositions().add(new Position(Letter.C, 5));
         enemyFleet.get(4).getPositions().add(new Position(Letter.C, 6));
+    }
+
+    private void sunkTheShipImage(){
+        System.out.println("                \\         .  ./");
+        System.out.println("              \\      .:\" \";'.:..\" \"   /");
+        System.out.println("                  (M^^.^~~:.'\" \").");
+        System.out.println("            -   (/  .    . . \\ \\)  -");
+        System.out.println("               ((| :. ~ ^  :. .|))");
+        System.out.println("            -   (\\- |  \\ /  |  /)  -");
+        System.out.println("                 -\\  \\     /  /-");
+        System.out.println("                   \\  \\   /  /");
     }
 }

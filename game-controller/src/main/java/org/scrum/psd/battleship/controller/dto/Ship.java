@@ -44,6 +44,23 @@ public class Ship {
         positions.add(new Position(letter, number));
     }
 
+    public void removePosition(String input) {
+        if (positions == null) {
+            return;
+        }
+
+        Letter letter = Letter.valueOf(input.toUpperCase().substring(0, 1));
+        int number = Integer.parseInt(input.substring(1))-1;
+
+        positions.remove(new Position(letter, number));
+    }
+
+    public boolean hasShipSunk() {
+        return positions.isEmpty();
+    }
+
+
+
     // TODO: property change listener implementieren
 
     public boolean isPlaced() {

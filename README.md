@@ -57,3 +57,5 @@ git clone https://github.com/proscrumdev/battleship-java.git  --config core.auto
 ```
 ./gradlew test
 ```
+# Game Status
+If a ship is hit, the message printed out is red, otherwise it's blue
